@@ -1,0 +1,11 @@
+{
+  "name": "Balise — Révisions Discoveryland",
+  "short_name": "Balise",
+  "description": "Compagnon local et hors ligne de révision personnelle.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c1725",
+  "theme_color": "#0e1c2f"
+}

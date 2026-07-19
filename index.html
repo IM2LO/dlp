@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="fr" data-theme="system">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0e1c2f">
+    <meta name="description" content="Compagnon local de révision opérationnelle pour Discoveryland.">
+    <title>Balise — Révisions Discoveryland</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="stylesheet" href="css/styles.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Aller au contenu</a>
+
+    <div id="storage-alert" class="system-alert" role="alert" hidden>
+      <div>
+        <strong>Une sauvegarde locale n’a pas pu être lue.</strong>
+        <span id="storage-alert-detail">Les données brutes ont été conservées.</span>
+      </div>
+      <div class="cluster">
+        <button class="button button--quiet" id="download-corrupt-data" type="button">Exporter les données brutes</button>
+        <button class="button button--danger-quiet" id="reset-corrupt-data" type="button">Réinitialiser après confirmation</button>
+      </div>
+    </div>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Navigation principale">
+        <a class="brand" href="#accueil" data-route="home" aria-label="Balise, accueil">
+          <span class="brand__mark" aria-hidden="true">B</span>
+          <span>
+            <strong>Balise</strong>
+            <small>Révisions locales</small>
+          </span>
+        </a>
+
+        <nav class="primary-nav">
+          <a class="nav-item is-active" href="#accueil" data-route="home" aria-current="page">
+            <span class="nav-item__glyph" aria-hidden="true">⌂</span><span>Accueil</span>
+          </a>
+          <a class="nav-item" href="#reviser" data-route="review">
+            <span class="nav-item__glyph" aria-hidden="true">◎</span><span>Réviser</span>
+          </a>
+          <a class="nav-item" href="#bibliotheque" data-route="library">
+            <span class="nav-item__glyph" aria-hidden="true">▤</span><span>Bibliothèque</span>
+          </a>
+          <a class="nav-item" href="#ajouter" data-route="add">
+            <span class="nav-item__glyph" aria-hidden="true">＋</span><span>Ajouter</span>
+          </a>
+          <a class="nav-item" href="#progression" data-route="progress">
+            <span class="nav-item__glyph" aria-hidden="true">↗</span><span>Progression</span>
+          </a>
+        </nav>
+
+        <div class="sidebar__footer">
+          <button class="button button--quiet button--full" id="open-data-dialog" type="button">Données et sauvegardes</button>
+          <p>Hors ligne · Données sur cet appareil</p>
+        </div>
+      </aside>
+
+      <div class="main-column">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow" id="page-eyebrow">Tableau de bord</p>
+            <h1 id="page-title">Bonjour</h1>
+          </div>
+          <div class="topbar__actions">
+            <span class="local-badge"><span aria-hidden="true">●</span> Local</span>
+            <button class="icon-button" id="theme-toggle" type="button" aria-label="Changer de thème" title="Changer de thème">
+              <span aria-hidden="true">◐</span>
+            </button>
+          </div>
+        </header>
+
+        <main id="main-content" tabindex="-1">
+          <section class="page is-active" id="page-home" data-page="home" aria-labelledby="home-heading">
+            <h2 class="sr-only" id="home-heading">Accueil</h2>
+
+            <div class="hero-grid">
+              <article class="panel panel--hero">
+                <div class="panel__heading">
+                  <div>
+                    <p class="eyebrow">Prêt en quelques secondes</p>
+                    <h3>Révision express</h3>
+                    <p>Balise compose une session avec les contenus qui méritent ton attention.</p>
+                  </div>
+                  <span class="status-pill" id="due-pill">0 à revoir</span>
+                </div>
+
+                <fieldset class="field-group">
+                  <legend>Durée</legend>
+                  <div class="segmented" id="express-duration">
+                    <label><input type="radio" name="express-duration" value="2"><span>2 min</span></label>
+                    <label><input type="radio" name="express-duration" value="5" checked><span>5 min</span></label>
+                    <label><input type="radio" name="express-duration" value="10"><span>10 min</span></label>
+                  </div>
+                </fieldset>
+
+                <label class="field">
+                  <span>Attraction <small>facultatif</small></span>
+                  <select id="express-attraction">
+                    <option value="">Toutes les attractions</option>
+                  </select>
+                </label>
+
+                <div class="hero-actions">
+                  <button class="button button--primary button--large" id="start-express" type="button">Démarrer la révision</button>
+                  <button class="button button--quiet" id="resume-session" type="button" hidden>Reprendre la session</button>
+                </div>
+              </article>
+
+              <aside class="panel panel--signal" aria-labelledby="signal-title">
+                <div class="signal-orbit" aria-hidden="true"><span></span></div>
+                <div>
+                  <p class="eyebrow">Signal du jour</p>
+                  <h3 id="signal-title">Bibliothèque à initialiser</h3>
+                  <p id="signal-copy">Ajoute ton premier contenu pour lancer une session. Aucune procédure réelle n’est préchargée.</p>
+                </div>
+                <button class="button button--quiet" type="button" data-go-add>Ajouter un contenu</button>
+              </aside>
+            </div>
+
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Accès direct</p>
+                <h2>Par attraction</h2>
+              </div>
+            </div>
+            <div class="attraction-grid" id="attraction-shortcuts"></div>
+
+            <div class="two-column-grid">
+              <section class="panel" aria-labelledby="due-title">
+                <div class="panel__heading panel__heading--compact">
+                  <div>
+                    <p class="eyebrow">Priorités</p>
+                    <h2 id="due-title">À revoir maintenant</h2>
+                  </div>
+                  <button class="text-button" type="button" data-route-button="progress">Voir la progression</button>
+                </div>
+                <div class="content-list" id="due-list"></div>
+              </section>
+
+              <section class="panel" aria-labelledby="recent-title">
+                <div class="panel__heading panel__heading--compact">
+                  <div>
+                    <p class="eyebrow">Bibliothèque</p>
+                    <h2 id="recent-title">Ajouts récents</h2>
+                  </div>
+                  <button class="text-button" type="button" data-route-button="library">Tout afficher</button>
+                </div>
+                <div class="content-list" id="recent-list"></div>
+              </section>
+            </div>
+          </section>
+
+          <section class="page" id="page-review" data-page="review" aria-labelledby="review-heading">
+            <div class="page-intro">
+              <div>
+                <p class="eyebrow">Session ciblée</p>
+                <h2 id="review-heading">Construire une révision</h2>
+                <p>Choisis une portée et Balise ne proposera que les exercices compatibles.</p>
+              </div>
+            </div>
+
+            <form class="builder-layout" id="review-builder">
+              <div class="builder-main">
+                <section class="panel">
+                  <fieldset class="check-section">
+                    <legend>Attractions</legend>
+                    <div class="chip-checks" id="review-attractions"></div>
+                  </fieldset>
+                </section>
+
+                <section class="panel">
+                  <fieldset class="check-section">
+                    <legend>Types de contenu</legend>
+                    <div class="chip-checks">
+                      <label><input type="checkbox" name="review-type" value="information" checked><span>Information</span></label>
+                      <label><input type="checkbox" name="review-type" value="procedure" checked><span>Procédure</span></label>
+                      <label><input type="checkbox" name="review-type" value="classification" checked><span>Classement</span></label>
+                      <label><input type="checkbox" name="review-type" value="situation" checked><span>Situation</span></label>
+                    </div>
+                  </fieldset>
+                  <fieldset class="check-section">
+                    <legend>Modes</legend>
+                    <div class="chip-checks">
+                      <label><input type="checkbox" name="review-mode" value="flashcard" checked><span>Flashcards</span></label>
+                      <label><input type="checkbox" name="review-mode" value="quiz" checked><span>Quiz</span></label>
+                      <label><input type="checkbox" name="review-mode" value="procedure" checked><span>Puzzle</span></label>
+                      <label><input type="checkbox" name="review-mode" value="classification" checked><span>Classement rapide</span></label>
+                      <label><input type="checkbox" name="review-mode" value="reflex" checked><span>Premier réflexe</span></label>
+                    </div>
+                  </fieldset>
+                </section>
+
+                <section class="panel">
+                  <div class="form-grid form-grid--2">
+                    <label class="field">
+                      <span>Catégorie</span>
+                      <select id="review-category"><option value="">Toutes les catégories</option></select>
+                    </label>
+                    <label class="field">
+                      <span>Volume</span>
+                      <select id="review-volume">
+                        <option value="5">5 exercices</option>
+                        <option value="10" selected>10 exercices</option>
+                        <option value="15">15 exercices</option>
+                        <option value="20">20 exercices</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label class="toggle-row"><input type="checkbox" id="review-fragile"><span><strong>Uniquement les contenus fragiles ou arrivés à révision</strong><small>Inclut les contenus jamais vus.</small></span></label>
+                </section>
+              </div>
+
+              <aside class="panel builder-summary">
+                <p class="eyebrow">Aperçu</p>
+                <strong class="builder-summary__count" id="builder-count">0</strong>
+                <span>contenu compatible</span>
+                <div id="builder-mode-summary" class="muted-copy">Aucun contenu disponible.</div>
+                <button class="button button--primary button--full" type="submit">Lancer la session</button>
+              </aside>
+            </form>
+          </section>
+
+          <section class="page" id="page-library" data-page="library" aria-labelledby="library-heading">
+            <div class="page-intro page-intro--actions">
+              <div>
+                <p class="eyebrow">Contenus personnels</p>
+                <h2 id="library-heading">Bibliothèque</h2>
+                <p id="library-count">0 contenu</p>
+              </div>
+              <div class="cluster">
+                <button class="button button--quiet" id="library-data-button" type="button">Importer / exporter</button>
+                <button class="button button--primary" type="button" data-go-add>Ajouter</button>
+              </div>
+            </div>
+
+            <section class="panel library-toolbar" aria-label="Filtres de la bibliothèque">
+              <label class="field field--search">
+                <span class="sr-only">Rechercher</span>
+                <input type="search" id="library-search" placeholder="Rechercher dans les questions, réponses, tags…">
+              </label>
+              <label class="field"><span class="sr-only">Attraction</span><select id="library-attraction"><option value="">Toutes les attractions</option></select></label>
+              <label class="field"><span class="sr-only">Type</span><select id="library-type"><option value="">Tous les types</option><option value="information">Information</option><option value="procedure">Procédure</option><option value="classification">Classement</option><option value="situation">Situation</option><option value="visual">Support visuel</option></select></label>
+              <label class="field"><span class="sr-only">Catégorie</span><select id="library-category"><option value="">Toutes les catégories</option></select></label>
+              <label class="field"><span class="sr-only">Tag</span><select id="library-tag"><option value="">Tous les tags</option></select></label>
+            </section>
+
+            <div class="library-results" id="library-results"></div>
+          </section>
+
+          <section class="page" id="page-add" data-page="add" aria-labelledby="add-heading">
+            <div class="page-intro">
+              <div>
+                <p class="eyebrow" id="form-eyebrow">Nouveau contenu</p>
+                <h2 id="add-heading">Ajouter à la bibliothèque</h2>
+                <p>Les champs marqués d’un astérisque sont nécessaires. Tout est enregistré uniquement sur cet appareil.</p>
+              </div>
+            </div>
+
+            <form class="content-form" id="content-form" novalidate>
+              <input type="hidden" id="content-id">
+              <input type="hidden" id="form-mode" value="create">
+
+              <section class="panel form-section">
+                <div class="section-heading section-heading--form">
+                  <div><span class="step-index">01</span><h3>Format</h3></div>
+                </div>
+                <fieldset class="type-picker">
+                  <legend class="sr-only">Type de contenu</legend>
+                  <label><input type="radio" name="content-type" value="information" checked><span><strong>Information</strong><small>Carte ou quiz</small></span></label>
+                  <label><input type="radio" name="content-type" value="procedure"><span><strong>Procédure</strong><small>Étapes à ordonner</small></span></label>
+                  <label><input type="radio" name="content-type" value="classification"><span><strong>Classement</strong><small>Éléments à trier</small></span></label>
+                  <label><input type="radio" name="content-type" value="situation"><span><strong>Situation</strong><small>Premier réflexe</small></span></label>
+                  <label><input type="radio" name="content-type" value="visual"><span><strong>Support visuel</strong><small>Fiche préparatoire</small></span></label>
+                </fieldset>
+              </section>
+
+              <section class="panel form-section">
+                <div class="section-heading section-heading--form">
+                  <div><span class="step-index">02</span><h3>Essentiel</h3></div>
+                </div>
+
+                <div id="type-fields-information" data-type-fields="information">
+                  <div class="form-grid form-grid--2">
+                    <label class="field"><span>Question ou recto *</span><textarea id="information-question" rows="4" maxlength="3000"></textarea></label>
+                    <label class="field"><span>Réponse ou verso *</span><textarea id="information-answer" rows="4" maxlength="5000"></textarea></label>
+                  </div>
+                  <label class="field"><span>Explication <small>facultatif</small></span><textarea id="information-explanation" rows="3" maxlength="5000"></textarea></label>
+                  <label class="field"><span>Alternatives acceptables <small>une par ligne</small></span><textarea id="information-alternatives" rows="2" maxlength="3000"></textarea></label>
+                </div>
+
+                <div id="type-fields-procedure" data-type-fields="procedure" hidden>
+                  <label class="field"><span>Titre de la procédure *</span><input type="text" id="procedure-title" maxlength="200"></label>
+                  <label class="field"><span>Étapes * <small>une étape par ligne</small></span><textarea id="procedure-lines" rows="7" maxlength="12000" placeholder="Première étape&#10;Deuxième étape&#10;Troisième étape"></textarea></label>
+                  <button class="button button--quiet" id="parse-procedure" type="button">Transformer en étapes modifiables</button>
+                  <div class="step-editor" id="procedure-step-editor"></div>
+                  <label class="field"><span>Intrus <small>un par ligne, facultatif</small></span><textarea id="procedure-decoys" rows="3" maxlength="5000"></textarea></label>
+                </div>
+
+                <div id="type-fields-classification" data-type-fields="classification" hidden>
+                  <label class="field"><span>Consigne *</span><input type="text" id="classification-title" maxlength="300"></label>
+                  <label class="field"><span>Catégories de classement * <small>une par ligne, minimum deux</small></span><textarea id="classification-groups" rows="4" maxlength="3000" placeholder="Catégorie A&#10;Catégorie B"></textarea></label>
+                  <label class="field"><span>Éléments * <small>format : élément | catégorie | explication facultative</small></span><textarea id="classification-items" rows="7" maxlength="12000" placeholder="Élément fictif 1 | Catégorie A | Pourquoi&#10;Élément fictif 2 | Catégorie B"></textarea></label>
+                  <label class="toggle-row"><input type="checkbox" id="classification-shuffle" checked><span><strong>Ordre aléatoire</strong><small>Mélange les éléments à chaque exercice.</small></span></label>
+                </div>
+
+                <div id="type-fields-situation" data-type-fields="situation" hidden>
+                  <label class="field"><span>Titre *</span><input type="text" id="situation-title" maxlength="200"></label>
+                  <label class="field"><span>Contexte *</span><textarea id="situation-context" rows="5" maxlength="8000"></textarea></label>
+                  <label class="field"><span>Action ou réponse attendue *</span><textarea id="situation-answer" rows="4" maxlength="5000"></textarea></label>
+                  <div class="form-grid form-grid--2">
+                    <label class="field"><span>Premier réflexe attendu</span><textarea id="situation-first-action" rows="3" maxlength="3000"></textarea></label>
+                    <label class="field"><span>Erreurs à éviter <small>une par ligne</small></span><textarea id="situation-errors" rows="3" maxlength="3000"></textarea></label>
+                  </div>
+                  <label class="field"><span>Explication</span><textarea id="situation-explanation" rows="3" maxlength="5000"></textarea></label>
+                </div>
+
+                <div id="type-fields-visual" data-type-fields="visual" hidden>
+                  <div class="notice"><strong>Modèle préparatoire</strong><p>Cette version permet de cataloguer un futur support visuel, sans importer d’image. Les zones interactives pourront être ajoutées sans modifier les autres contenus.</p></div>
+                  <label class="field"><span>Titre *</span><input type="text" id="visual-title" maxlength="200"></label>
+                  <label class="field"><span>Description textuelle *</span><textarea id="visual-description" rows="5" maxlength="5000"></textarea></label>
+                </div>
+              </section>
+
+              <section class="panel form-section">
+                <div class="section-heading section-heading--form">
+                  <div><span class="step-index">03</span><h3>Classement dans la bibliothèque</h3></div>
+                </div>
+                <fieldset class="check-section">
+                  <legend>Attraction ou portée *</legend>
+                  <div class="chip-checks" id="form-attractions"></div>
+                  <p class="field-hint">Plusieurs attractions peuvent être sélectionnées.</p>
+                </fieldset>
+                <div class="form-grid form-grid--2">
+                  <label class="field"><span>Catégorie *</span><input type="text" id="content-category" list="category-suggestions" maxlength="100"><datalist id="category-suggestions"></datalist></label>
+                  <label class="field"><span>Tags <small>séparés par des virgules</small></span><input type="text" id="content-tags" maxlength="1000"></label>
+                </div>
+              </section>
+
+              <details class="panel form-section details-panel">
+                <summary><span><span class="step-index">04</span><strong>Ajouter des détails</strong></span><small>Source, vérification, importance et notes</small></summary>
+                <div class="details-panel__content">
+                  <div class="form-grid form-grid--2">
+                    <label class="field"><span>Source personnelle</span><input type="text" id="content-source" maxlength="500"></label>
+                    <label class="field"><span>Date de vérification</span><input type="date" id="content-verified-at"></label>
+                    <label class="field"><span>Importance</span><select id="content-importance"><option value="normal">Normale</option><option value="important">Importante</option><option value="critical">Critique</option></select></label>
+                    <label class="field"><span>Difficulté</span><select id="content-difficulty"><option value="standard">Standard</option><option value="easy">Facile</option><option value="hard">Difficile</option></select></label>
+                  </div>
+                  <label class="field"><span>Note générale</span><textarea id="content-note" rows="3" maxlength="5000"></textarea></label>
+                </div>
+              </details>
+
+              <div class="form-errors" id="form-errors" role="alert" tabindex="-1" hidden></div>
+              <div class="form-actions">
+                <button class="button button--quiet" id="cancel-form" type="button" hidden>Annuler</button>
+                <button class="button button--primary button--large" type="submit" id="save-content">Enregistrer le contenu</button>
+              </div>
+            </form>
+
+            <section class="panel save-success" id="save-success" aria-live="polite" hidden>
+              <div><strong>Contenu enregistré</strong><p>Il est disponible immédiatement dans la bibliothèque et les sessions compatibles.</p></div>
+              <div class="cluster"><button class="button button--quiet" id="add-similar" type="button">Ajouter un contenu similaire</button><button class="button button--primary" id="test-now" type="button">Tester maintenant</button></div>
+            </section>
+          </section>
+
+          <section class="page" id="page-progress" data-page="progress" aria-labelledby="progress-heading">
+            <div class="page-intro">
+              <div>
+                <p class="eyebrow">Repères utiles</p>
+                <h2 id="progress-heading">Progression</h2>
+                <p>Pas de score global : uniquement ce qui aide à choisir la prochaine révision.</p>
+              </div>
+            </div>
+
+            <div class="metric-grid" id="progress-metrics"></div>
+
+            <div class="two-column-grid progress-grid">
+              <section class="panel">
+                <div class="panel__heading panel__heading--compact"><div><p class="eyebrow">Action</p><h3>À revoir</h3></div></div>
+                <div class="content-list" id="progress-due-list"></div>
+              </section>
+              <section class="panel">
+                <div class="panel__heading panel__heading--compact"><div><p class="eyebrow">Attention</p><h3>Erreurs récentes</h3></div></div>
+                <div class="content-list" id="recent-errors"></div>
+              </section>
+            </div>
+
+            <section class="panel progress-attractions">
+              <div class="panel__heading panel__heading--compact"><div><p class="eyebrow">Couverture</p><h3>Par attraction</h3></div></div>
+              <div id="progress-by-attraction"></div>
+            </section>
+          </section>
+
+          <section class="page" id="page-session" data-page="session" aria-labelledby="session-title">
+            <div class="session-topbar">
+              <button class="button button--quiet" id="leave-session" type="button">Quitter</button>
+              <div class="session-progress" aria-label="Progression de la session"><span id="session-counter">1 / 5</span><div><i id="session-progress-bar"></i></div></div>
+              <button class="text-button" id="flag-content" type="button">À revérifier</button>
+            </div>
+            <div class="session-stage" id="session-stage">
+              <h2 id="session-title" class="sr-only">Session de révision</h2>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <nav class="mobile-nav" aria-label="Navigation principale mobile">
+      <a class="nav-item is-active" href="#accueil" data-route="home" aria-current="page"><span aria-hidden="true">⌂</span><small>Accueil</small></a>
+      <a class="nav-item" href="#reviser" data-route="review"><span aria-hidden="true">◎</span><small>Réviser</small></a>
+      <a class="nav-item" href="#bibliotheque" data-route="library"><span aria-hidden="true">▤</span><small>Bibliothèque</small></a>
+      <a class="nav-item" href="#ajouter" data-route="add"><span aria-hidden="true">＋</span><small>Ajouter</small></a>
+      <a class="nav-item" href="#progression" data-route="progress"><span aria-hidden="true">↗</span><small>Progression</small></a>
+    </nav>
+
+    <dialog id="content-dialog" class="dialog">
+      <div class="dialog__surface">
+        <div class="dialog__header"><div><p class="eyebrow" id="dialog-type">Information</p><h2 id="dialog-title">Contenu</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Fermer">×</button></div>
+        <div class="dialog__body" id="dialog-body"></div>
+        <div class="dialog__footer">
+          <button class="button button--danger-quiet" id="delete-content" type="button">Supprimer</button>
+          <div class="cluster"><button class="button button--quiet" id="toggle-content" type="button">Désactiver</button><button class="button button--quiet" id="duplicate-content" type="button">Dupliquer</button><button class="button button--primary" id="edit-content" type="button">Modifier</button></div>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="data-dialog" class="dialog dialog--wide">
+      <div class="dialog__surface">
+        <div class="dialog__header"><div><p class="eyebrow">Données locales</p><h2>Données et sauvegardes</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Fermer">×</button></div>
+        <div class="dialog__body data-layout">
+          <section>
+            <h3>Exporter</h3>
+            <p>Crée un fichier JSON lisible et portable. Rien n’est envoyé en ligne.</p>
+            <div class="stack">
+              <button class="button button--primary" id="export-all" type="button">Exporter la sauvegarde complète</button>
+              <button class="button button--quiet" id="export-library" type="button">Exporter la bibliothèque seulement</button>
+            </div>
+          </section>
+          <section>
+            <h3>Importer</h3>
+            <p>Le fichier est analysé avant toute modification.</p>
+            <label class="file-picker"><input type="file" id="import-file" accept="application/json,.json"><span>Choisir un fichier JSON</span></label>
+            <div id="import-preview" class="import-preview" aria-live="polite"></div>
+          </section>
+        </div>
+        <div class="dialog__footer dialog__footer--end"><button class="button button--quiet" type="button" data-close-dialog>Fermer</button></div>
+      </div>
+    </dialog>
+
+    <dialog id="confirm-dialog" class="dialog dialog--small">
+      <form method="dialog" class="dialog__surface">
+        <div class="dialog__header"><div><p class="eyebrow">Confirmation</p><h2 id="confirm-title">Confirmer l’action</h2></div><button class="icon-button" value="cancel" aria-label="Fermer">×</button></div>
+        <div class="dialog__body"><p id="confirm-message"></p><label class="toggle-row" id="confirm-checkbox-row" hidden><input type="checkbox" id="confirm-checkbox"><span><strong id="confirm-checkbox-label">Je confirme</strong></span></label></div>
+        <div class="dialog__footer dialog__footer--end"><button class="button button--quiet" value="cancel">Annuler</button><button class="button button--danger" id="confirm-action" value="confirm">Confirmer</button></div>
+      </form>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+    <noscript><div class="noscript">JavaScript est nécessaire pour utiliser Balise. Aucune donnée n’est envoyée hors de cet appareil.</div></noscript>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "balise-dlp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "node --check js/app.js && node --check js/session-runner.js && node --check sw.js",
+    "test": "node tests/core.test.mjs"
+  }
+}
